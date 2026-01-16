@@ -124,7 +124,34 @@ spec:
           {{- end }}
           {{- if .Values.resources }}
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}
+            {{- with .Values.resources.requests }}
+            requests:
+              {{- if .memory }}
+              memory: {{ .memory | quote }}
+              {{- else }}
+              memory: "128Mi"
+              {{- end }}
+              {{- if .cpu }}
+              cpu: {{ .cpu | quote }}
+              {{- else }}
+              cpu: "100m"
+              {{- end }}
+              ephemeral-storage: "512Mi"
+            {{- end }}
+            {{- with .Values.resources.limits }}
+            limits:
+              {{- if .memory }}
+              memory: {{ .memory | quote }}
+              {{- else }}
+              memory: "256Mi"
+              {{- end }}
+              {{- if .cpu }}
+              cpu: {{ .cpu | quote }}
+              {{- else }}
+              cpu: "500m"
+              {{- end }}
+              ephemeral-storage: "1Gi"
+            {{- end }}
           {{- end }}
         {{- if .Values.exporter.enabled }}
         - name: exporter
@@ -171,7 +198,8 @@ spec:
         secret:
           secretName: {{ .Values.cache.existingSecret | default (include "kube-httpcache.fullname" .) }}
       - name: var
-        emptyDir: {}
+        emptyDir:
+          sizeLimit: "10Gi"
       {{- if .Values.extraVolumes }}
       {{- toYaml .Values.extraVolumes | nindent 6 }}
       {{- end }}
